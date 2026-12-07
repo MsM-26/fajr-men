@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#070A14" />
+<title>لوحة الإدارة — رجال الفجر</title>
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/styles.css" />
+<style>
+  body.admin {
+    min-height: 100vh;
+    padding: 22px 16px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+  }
+  .ad-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .ad-title { font-size: 19px; font-weight: 800; margin: 0; }
+  .ad-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+  .ad-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .ad-card h2 { font-size: 15px; margin: 0 0 6px; }
+  .ad-card p { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }
+  .ad-field { display: block; margin-bottom: 12px; }
+  .ad-field span { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  .ad-input {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: var(--radius-md);
+    border: 1px solid var(--line-strong); background: var(--bg-deep); color: var(--text);
+    font-family: inherit; font-size: 15px;
+  }
+  .ad-input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .ad-err { color: var(--danger); font-size: 13px; min-height: 18px; margin: 4px 0 0; }
+  .ad-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ad-tab {
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    padding: 8px 13px; border-radius: 999px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .ad-tab[aria-selected="true"] { background: var(--gold-grad); color: var(--on-gold); border-color: transparent; }
+  .ad-tab b { font-weight: 800; }
+  .ad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .ad-item { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface); display: flex; flex-direction: column; }
+  .ad-shot { aspect-ratio: 4 / 5; background: var(--bg-deep); display: grid; place-items: center; overflow: hidden; }
+  .ad-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ad-meta { padding: 9px 10px 4px; font-size: 12px; line-height: 1.45; }
+  .ad-meta b { display: block; font-size: 12.5px; }
+  .ad-meta span { color: var(--muted); }
+  .ad-actions { display: flex; gap: 6px; padding: 8px 10px 10px; }
+  .ad-actions button { flex: 1; font-size: 12px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font-family: inherit; font-weight: 700; cursor: pointer; }
+  .ad-ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)) !important; color: var(--ok) !important; }
+  .ad-no { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)) !important; color: var(--danger) !important; }
+  .ad-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 34px 10px; }
+  .ad-chip { display: inline-block; font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); margin-top: 4px; }
+  .ad-chip.warn { background: color-mix(in srgb, var(--danger) 22%, transparent); color: #FFB4B4; }
+  .ad-note { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.6; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body class="admin">
+
+<header class="ad-head">
+  <div>
+    <h1 class="ad-title">لوحة إدارة المعرض</h1>
+    <p class="ad-sub">رجال الفجر — مراجعة صور الحملة</p>
+  </div>
+  <button type="button" class="btn ghost small" id="adLogout" hidden>خروج</button>
+</header>
+
+<!-- 1) أول مرة: إنشاء كود الإدارة -->
+<section class="ad-card" id="adSetup" hidden>
+  <h2>اعمل كود الإدارة</h2>
+  <p>الكود ده بيتخزّن مشفّر على السيرفر، ومحدش بيشوفه غيرك. اكتبه في حتة آمنة — من غيره مش هتقدر تدخل اللوحة.</p>
+  <label class="ad-field"><span>الكود الجديد (10 حروف على الأقل)</span>
+    <input class="ad-input" id="adNew1" type="password" autocomplete="new-password" minlength="10" />
+  </label>
+  <label class="ad-field"><span>اكتبه تاني</span>
+    <input class="ad-input" id="adNew2" type="password" autocomplete="new-password" minlength="10" />
+  </label>
+  <button type="button" class="btn primary block" id="adCreate">حفظ الكود</button>
+  <p class="ad-err" id="adSetupErr" role="alert"></p>
+</section>
+
+<!-- 2) الدخول -->
+<section class="ad-card" id="adLogin" hidden>
+  <h2>دخول الإدارة</h2>
+  <p>اكتب كود الإدارة اللي عملته.</p>
+  <label class="ad-field"><span>كود الإدارة</span>
+    <input class="ad-input" id="adCode" type="password" autocomplete="current-password" />
+  </label>
+  <button type="button" class="btn primary block" id="adEnter">دخول</button>
+  <p class="ad-err" id="adLoginErr" role="alert"></p>
+</section>
+
+<!-- 3) اللوحة -->
+<section id="adPanel" hidden>
+  <div class="ad-tabs" role="tablist">
+    <button class="ad-tab" role="tab" data-status="pending" aria-selected="true">قيد المراجعة <b id="adCountPending"></b></button>
+    <button class="ad-tab" role="tab" data-status="approved" aria-selected="false">منشورة <b id="adCountApproved"></b></button>
+    <button class="ad-tab" role="tab" data-status="rejected" aria-selected="false">مرفوضة <b id="adCountRejected"></b></button>
+    <button class="ad-tab" role="tab" data-status="reports" aria-selected="false">البلاغات <b id="adCountReports"></b></button>
+  </div>
+
+  <div class="ad-grid" id="adList"></div>
+  <div class="ad-empty" id="adEmpty" hidden>مفيش حاجة هنا.</div>
+  <p class="ad-note" id="adNote">الصور المرفوضة بتتشال من التخزين فورًا، والموافق عليها بس هي اللي بتظهر في المعرض.</p>
+</section>
+
+<p class="ad-note" id="adBoot">بنحمّل…</p>
+
+<script src="js/config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

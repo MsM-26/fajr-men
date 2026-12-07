@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070A14" />
+<meta name="color-scheme" content="dark light" />
+<meta name="description" content="رجال الفجر — رفيقك لصلاة الفجر جماعة: مواقيت الفجر، منبه، وصورة يومك بإطار الحملة." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="رجال الفجر" />
+<title>رجال الفجر</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+<link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ============ أول تشغيل ============ -->
+<section id="onboarding" class="onb" aria-labelledby="onbTitle">
+  <div class="onb-glow" aria-hidden="true"></div>
+  <div class="onb-card">
+    <div class="lang-switch" role="group" aria-label="Language / اللغة / Langue">
+      <button type="button" data-lang="ar" class="on">العربية</button>
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="fr">Français</button>
+    </div>
+
+    <div class="logo-lg" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M38.5 8c-9.7 0-17.5 7.9-17.5 17.6S28.8 43.2 38.5 43.2c3.1 0 6-.8 8.5-2.3-2.1 6.3-8 10.9-15 10.9-8.7 0-15.8-7.1-15.8-15.9S23.3 20 32 20c2.4 0 4.6.5 6.5 1.5" stroke="url(#g1)" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M47.5 13.5l1.5 4.2 4.2 1.5-4.2 1.5-1.5 4.2-1.5-4.2-4.2-1.5 4.2-1.5 1.5-4.2z" fill="url(#g1)"/>
+        <defs>
+          <linearGradient id="g1" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F5CE73"/><stop offset="1" stop-color="#D99A3A"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <h1 class="onb-title" id="onbTitle" data-i18n="appName">رجال الفجر</h1>
+    <p class="onb-sub" data-i18n="onbSub">قوموا للفجر… وخلّي كل يوم بداية جديدة.</p>
+
+    <form id="onbForm" novalidate>
+      <div class="field">
+        <label for="inName" data-i18n="yourName">اسمك</label>
+        <input id="inName" type="text" maxlength="24" autocomplete="name" enterkeyhint="next" data-i18n-ph="namePh" placeholder="اكتب اسمك" />
+      </div>
+
+      <div class="field">
+        <label for="inCountry" data-i18n="country">البلد</label>
+        <div class="select-wrap">
+          <select id="inCountry" autocomplete="country"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inCity" data-i18n="city">المدينة</label>
+        <div class="row">
+          <input id="inCity" type="text" list="cityList" autocomplete="off" enterkeyhint="done" data-i18n-ph="cityPh" placeholder="مثال: القاهرة" />
+          <button type="button" id="btnGeo" class="btn ghost icon" data-i18n-aria="useLocation" aria-label="استخدم موقعي">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          </button>
+        </div>
+        <datalist id="cityList"></datalist>
+        <p class="hint" id="geoHint" hidden></p>
+      </div>
+
+      <p class="err" id="onbErr" role="alert" hidden></p>
+
+      <button type="submit" class="btn primary block" id="btnStart" data-i18n="start">يلا نبدأ</button>
+      <p class="fine" data-i18n="onbFine">كل بياناتك على جهازك فقط — من غير حساب ولا سيرفر.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ التطبيق ============ -->
+<div id="shell" class="shell" hidden>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-sm" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M38.5 8c-9.7 0-17.5 7.9-17.5 17.6S28.8 43.2 38.5 43.2c3.1 0 6-.8 8.5-2.3-2.1 6.3-8 10.9-15 10.9-8.7 0-15.8-7.1-15.8-15.9S23.3 20 32 20c2.4 0 4.6.5 6.5 1.5" stroke="#F5CE73" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M47.5 13.5l1.5 4.2 4.2 1.5-4.2 1.5-1.5 4.2-1.5-4.2-4.2-1.5 4.2-1.5 1.5-4.2z" fill="#F5CE73"/>
+        </svg>
+      </span>
+      <span class="brand-name" data-i18n="appName">رجال الفجر</span>
+    </div>
+    <button id="btnTheme" class="btn ghost icon" data-i18n-aria="themeToggle" aria-label="الوضع الليلي">
+      <svg class="ico-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>
+    </button>
+  </header>
+
+  <main class="screens">
+
+    <!-- ---------- صورة اليوم ---------- -->
+    <section id="screen-home" class="screen" data-screen="home">
+      <div class="head-row">
+        <div>
+          <h2 data-i18n="todayPhoto">صورة اليوم</h2>
+          <p class="muted" id="homeNextFajr">…</p>
+        </div>
+        <div class="streak" id="streakChip" hidden>
+          <span aria-hidden="true">🔥</span><b id="streakNum">1</b><span data-i18n="streakDays">يوم</span>
+        </div>
+      </div>
+
+      <div class="preview" id="previewCard">
+        <canvas id="card" width="1080" height="1350" role="img" data-i18n-aria="cardAlt" aria-label="صورة اليوم بإطار الحملة"></canvas>
+      </div>
+
+      <div class="hint-card" id="previewEmpty">
+        <span class="pe-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg>
+        </span>
+        <p data-i18n="addPhotoHint">ضيف صورة من المسجد أو صورتك، وإحنا نجهّزها بإطار الحملة</p>
+      </div>
+
+      <div class="tools-row">
+        <button class="btn ghost" id="btnCamera">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.4-2h7.2L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+          <span data-i18n="camera">كاميرا</span>
+        </button>
+        <button class="btn ghost" id="btnGallery">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg>
+          <span data-i18n="gallery">المعرض</span>
+        </button>
+        <button class="btn ghost" id="btnClear" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <span data-i18n="remove">مسح</span>
+        </button>
+      </div>
+
+      <div class="zoom-row" id="zoomRow" hidden>
+        <span class="muted" aria-hidden="true">−</span>
+        <input type="range" id="zoom" min="100" max="260" value="100" step="1" data-i18n-aria="zoom" aria-label="تكبير الصورة" />
+        <span class="muted" aria-hidden="true">+</span>
+      </div>
+
+      <button class="btn link center" id="btnShuffle">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l8 10h4M4 17h4l2-2.5M20 7h-4l-1.6 2"/><path d="M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>
+        <span data-i18n="newLine">غيّر الجملة</span>
+      </button>
+
+      <div class="cta-row">
+        <button class="btn primary" id="btnShare">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+          <span data-i18n="share">شارك الصورة</span>
+        </button>
+        <button class="btn outline" id="btnDownload">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M8 12l4 4 4-4"/><path d="M5 20h14"/></svg>
+          <span data-i18n="download">تحميل</span>
+        </button>
+      </div>
+
+      <button class="btn ghost block" id="btnUpload">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V7M7 12l5-5 5 5"/><path d="M5 21h14"/></svg>
+        <span data-i18n="galUploadBtn">ارفع للمعرض</span>
+      </button>
+      <p class="fine center" data-i18n="galUploadHint">صورتك هتظهر بعد المراجعة.</p>
+
+      <input type="file" id="fileGallery" accept="image/*" hidden />
+      <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden />
+    </section>
+
+    <!-- ---------- معرض الحملة ---------- -->
+    <section id="screen-gallery" class="screen" data-screen="gallery" hidden>
+      <div class="head-row">
+        <div>
+          <h2 data-i18n="galTitle">معرض الحملة</h2>
+          <p class="muted" data-i18n="galSub">صور الموافق عليها من رجال الفجر</p>
+        </div>
+        <button class="btn ghost small" id="galRefresh" data-i18n="refresh">تحديث</button>
+      </div>
+
+      <div class="hint-card" id="galState"><p data-i18n="galLoading">بنجيب الصور…</p></div>
+
+      <div class="gal-grid" id="galGrid"></div>
+
+      <button class="btn primary block" id="galUpload">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V7M7 12l5-5 5 5"/><path d="M5 21h14"/></svg>
+        <span data-i18n="galUpload">ارفع صورتك للمعرض</span>
+      </button>
+      <p class="fine center" data-i18n="galUploadHint">صورتك هتظهر بعد المراجعة.</p>
+    </section>
+
+    <!-- ---------- المنبه ---------- -->
+    <section id="screen-alarm" class="screen" data-screen="alarm" hidden>
+      <div class="head-row">
+        <div>
+          <h2 data-i18n="alarmTitle">منبه الفجر</h2>
+          <p class="muted" id="alarmCity">…</p>
+        </div>
+      </div>
+
+      <div class="fajr-card">
+        <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+          <circle class="ring-track" cx="110" cy="110" r="96" />
+          <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="96" />
+        </svg>
+        <div class="ring-center">
+          <span class="ring-label" data-i18n="nextFajr">باقي للفجر</span>
+          <span class="countdown" id="countdown">--:--:--</span>
+          <span class="fajr-time"><b id="fajrTime">--:--</b> <span data-i18n="fajrWord">الفجر</span></span>
+          <span class="fajr-meta" id="fajrMeta"></span>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-copy">
+          <b data-i18n="enableAlarm">فعّل المنبه</b>
+          <p class="muted" data-i18n="enableAlarmSub">ننبّهك بالصوت والإشعار وقت الفجر</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="alarmToggle" />
+          <span class="track" aria-hidden="true"></span>
+          <span class="sr-only" data-i18n="enableAlarm">فعّل المنبه</span>
+        </label>
+      </div>
+
+      <div class="list">
+        <div class="list-row">
+          <span data-i18n="sound">نغمة التنبيه</span>
+          <select id="soundSelect" class="mini-select"></select>
+        </div>
+        <div class="list-row">
+          <span data-i18n="testSound">جرّب النغمة</span>
+          <button class="btn ghost small" id="btnTestSound" data-i18n="play">تشغيل</button>
+        </div>
+        <div class="list-row">
+          <span data-i18n="notifications">الإشعارات</span>
+          <button class="btn ghost small" id="btnNotif" data-i18n="enable">تفعيل</button>
+        </div>
+        <div class="list-row">
+          <span data-i18n="sunrise">الشروق</span>
+          <b id="sunriseVal">--:--</b>
+        </div>
+      </div>
+
+      <p class="note" data-i18n="alarmNote">سيبه مفتوح في الخلفية قبل النوم. المتصفح بيوقف الصوت لو التطبيق اتقفل تمامًا، ولو ضفت التطبيق للشاشة الرئيسية بيبقى أثبت.</p>
+    </section>
+
+    <!-- ---------- الإعدادات ---------- -->
+    <section id="screen-settings" class="screen" data-screen="settings" hidden>
+      <div class="head-row">
+        <div>
+          <h2 data-i18n="settings">الإعدادات</h2>
+          <p class="muted" data-i18n="settingsSub">كل حاجة على جهازك</p>
+        </div>
+      </div>
+
+      <div class="list">
+        <div class="list-row col">
+          <span data-i18n="language">اللغة</span>
+          <div class="seg" role="group" data-i18n-aria="language" aria-label="اللغة">
+            <button type="button" data-setlang="ar">العربية</button>
+            <button type="button" data-setlang="en">English</button>
+            <button type="button" data-setlang="fr">Français</button>
+          </div>
+        </div>
+
+        <div class="list-row col">
+          <span data-i18n="theme">المظهر</span>
+          <div class="seg" role="group" data-i18n-aria="theme" aria-label="المظهر">
+            <button type="button" data-theme-opt="dark" data-i18n="themeDark">ليلي</button>
+            <button type="button" data-theme-opt="light" data-i18n="themeLight">نهاري</button>
+            <button type="button" data-theme-opt="auto" data-i18n="themeAuto">تلقائي</button>
+          </div>
+        </div>
+
+        <div class="list-row col">
+          <label for="setName" data-i18n="yourName">اسمك</label>
+          <input id="setName" type="text" maxlength="24" class="inline-input" />
+        </div>
+
+        <div class="list-row col">
+          <label for="setCountry" data-i18n="country">البلد</label>
+          <div class="select-wrap"><select id="setCountry" class="inline-input"></select></div>
+        </div>
+
+        <div class="list-row col">
+          <label for="setCity" data-i18n="city">المدينة</label>
+          <div class="row">
+            <input id="setCity" type="text" class="inline-input" autocomplete="off" />
+            <button type="button" id="btnGeo2" class="btn ghost icon" data-i18n-aria="useLocation" aria-label="استخدم موقعي">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            </button>
+          </div>
+          <p class="hint" id="geoHint2" hidden></p>
+        </div>
+
+        <div class="list-row col">
+          <label for="setMethod" data-i18n="method">طريقة حساب المواقيت</label>
+          <div class="select-wrap"><select id="setMethod" class="inline-input"></select></div>
+        </div>
+
+        <div class="list-row">
+          <span data-i18n="refreshTimes">تحديث المواقيت</span>
+          <button class="btn ghost small" id="btnRefresh" data-i18n="refresh">تحديث</button>
+        </div>
+
+        <div class="list-row">
+          <span data-i18n="resetApp">مسح البيانات والبدء من جديد</span>
+          <button class="btn ghost small danger" id="btnReset" data-i18n="reset">مسح</button>
+        </div>
+      </div>
+
+      <div class="about">
+        <p><b data-i18n="appName">رجال الفجر</b> <span class="muted" id="appVersion">v1.0.0</span></p>
+        <p class="muted" data-i18n="aboutText">مواقيت الصلاة من Aladhan API، والصورة بتتولد على جهازك. من غير حساب، من غير سيرفر، من غير تتبّع.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tab" data-tab="home" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 15l-4.5-4.5L9 18"/></svg>
+      <span data-i18n="tabHome">صورة اليوم</span>
+    </button>
+    <button class="tab" data-tab="gallery" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+      <span data-i18n="tabGallery">المعرض</span>
+    </button>
+    <button class="tab" data-tab="alarm" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M5 4L3 6M19 4l2 2"/></svg>
+      <span data-i18n="tabAlarm">المنبه</span>
+    </button>
+    <button class="tab" data-tab="settings" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.8-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.5 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.4 1.3z"/></svg>
+      <span data-i18n="tabSettings">الإعدادات</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ============ شاشة الأذان ============ -->
+<div id="alarmOverlay" class="alarm-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="alarmNowTitle">
+  <div class="alarm-inner">
+    <div class="logo-lg pulse" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M38.5 8c-9.7 0-17.5 7.9-17.5 17.6S28.8 43.2 38.5 43.2c3.1 0 6-.8 8.5-2.3-2.1 6.3-8 10.9-15 10.9-8.7 0-15.8-7.1-15.8-15.9S23.3 20 32 20c2.4 0 4.6.5 6.5 1.5" stroke="#F5CE73" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M47.5 13.5l1.5 4.2 4.2 1.5-4.2 1.5-1.5 4.2-1.5-4.2-4.2-1.5 4.2-1.5 1.5-4.2z" fill="#F5CE73"/>
+      </svg>
+    </div>
+    <h2 id="alarmNowTitle" data-i18n="alarmNow">حان وقت الفجر</h2>
+    <p class="alarm-quote" id="alarmQuote"></p>
+    <p class="muted" id="alarmTimeLine"></p>
+    <button class="btn primary block" id="btnStopAlarm" data-i18n="stopAlarm">إيقاف</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="noscript">رجال الفجر محتاج JavaScript عشان يشتغل. / This app needs JavaScript.</div>
+</noscript>
+
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/card.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
